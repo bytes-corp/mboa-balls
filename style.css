@@ -173,3 +173,10 @@ input,select,textarea{font:16px "Archivo",sans-serif;padding:12px;border-radius:
   .lignes li{grid-template-columns:60px minmax(0,1fr);}.l-qte{grid-column:2}.l-prix{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
   .deux{grid-template-columns:1fr}.pied-liens{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Bouton WhatsApp flottant */
+.wa-flottant{position:fixed;right:18px;bottom:18px;z-index:999;width:60px;height:60px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .2s}
+.wa-flottant:hover{transform:scale(1.08)}
+.wa-flottant svg{width:34px;height:34px;fill:#fff}
+#toast{bottom:90px!important}
+@media (max-width:600px){.wa-flottant{width:54px;height:54px;right:14px;bottom:14px}}
