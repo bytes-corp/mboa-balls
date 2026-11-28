@@ -1,9 +1,11 @@
 /* MBOA BALLS - moteur du site. Tout le contenu se modifie dans config.js */
 {
+document.documentElement.className = "js"; // JavaScript actif : on montre le panier
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " " + BOUTIQUE.devise;
-const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const formulaire = f => { const o = {}; new FormData(f).forEach((v, k) => { o[k] = v; }); return o; };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const wa = txt => `https://wa.me/${BOUTIQUE.whatsapp}` + (txt ? `?text=${encodeURIComponent(txt)}` : "");
 const ACC = { vert: "#007a5e", rouge: "#ce1126", jaune: "#f2c200" };
@@ -12,7 +14,7 @@ const ACC = { vert: "#007a5e", rouge: "#ce1126", jaune: "#f2c200" };
 const PRODUITS = {};
 SPORTS.forEach(s => s.offres.forEach((o, i) => {
   const g = GAMMES[i], id = s.id + "-" + g.code;
-  PRODUITS[id] = { id, sport: s, gamme: g, ...o };
+  PRODUITS[id] = Object.assign({ id, sport: s, gamme: g }, o);
 }));
 const minPrix = s => Math.min(...s.offres.map(o => o.prix));
 
@@ -34,7 +36,7 @@ function penta(cx, cy, r, rot) {
   for (let i = 0; i < 5; i++) { const a = (rot + i * 72 - 90) * Math.PI / 180; p.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1)); }
   return p.join(" ");
 }
-function motif(type, acc) {
+function motif(type, acc, id) {
   let fond = "#fbfbfb", h = "";
   if (type === "foot" || type === "futsal" || type === "hand") {
     const rc = type === "hand" ? 20 : 25, d = type === "hand" ? 56 : 66;
@@ -61,7 +63,8 @@ function motif(type, acc) {
     fond = "#cfe03a";
     h += `<g fill="none" stroke="#fff" stroke-width="8"><path d="M26 52 Q104 100 26 148"/><path d="M174 52 Q96 100 174 148"/></g>`;
   } else if (type === "golf") {
-    for (let y = 26; y < 180; y += 13) for (let x = 24 + ((y / 13) % 2) * 6.5; x < 180; x += 13) h += `<circle cx="${x}" cy="${y}" r="3.4" fill="#dedede"/>`;
+    // alvéoles de la balle : un motif répété (léger) au lieu de 150 cercles
+    h += `<defs><pattern id="p${id}" width="13" height="26" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="3.4" fill="#dedede"/><circle cx="0" cy="19.5" r="3.4" fill="#dedede"/><circle cx="13" cy="19.5" r="3.4" fill="#dedede"/></pattern></defs><rect x="18" y="20" width="164" height="164" fill="url(#p${id})"/>`;
     h += `<rect x="76" y="94" width="48" height="12" rx="6" fill="${acc}"/>`;
   }
   return { fond, h };
@@ -76,7 +79,7 @@ function uneBalle(type, acc, tx, ty, sc) {
     h = `<g transform="rotate(-30 100 100)"><rect x="24" y="0" width="12" height="200" fill="${acc}"/><rect x="164" y="0" width="12" height="200" fill="${acc}"/>
       <rect x="44" y="0" width="5" height="200" fill="#15181d" opacity=".8"/><rect x="151" y="0" width="5" height="200" fill="#15181d" opacity=".8"/>
       <line x1="72" y1="58" x2="128" y2="58" stroke="#8a5a2b" stroke-width="3"/>${[78, 88, 98, 108, 118].map(x => `<line x1="${x}" y1="53" x2="${x}" y2="63" stroke="#8a5a2b" stroke-width="3"/>`).join("")}</g>`;
-  } else ({ fond, h } = motif(type, acc));
+  } else ({ fond, h } = motif(type, acc, id));
   return `<g transform="translate(${tx} ${ty}) scale(${sc}) translate(-100 -100)">
     <defs><clipPath id="c${id}">${forme}/></clipPath>
     <radialGradient id="g${id}" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs>
@@ -154,7 +157,8 @@ function pageSport(id) {
       <div class="o-txt">${badge(g)}<h3>${esc(o.nom)}</h3><p>${esc(o.desc)}</p>
         <p class="o-stock ${o.stock ? "ok" : "non"}">${o.stock ? "En stock" : "Rupture de stock"}</p>
         <div class="o-bas"><strong class="prix">${fmt(o.prix)}</strong>
-        <button class="btn ${g.couleur}" data-act="ajouter" data-id="${p.id}"${o.stock ? "" : " disabled"}>Ajouter au panier</button></div></div></article>`; }).join("")}</section>
+        <button class="btn ${g.couleur} avec-js" data-act="ajouter" data-id="${p.id}"${o.stock ? "" : " disabled"}>Ajouter au panier</button></div>
+        <a class="o-wa" href="${wa("Bonjour " + BOUTIQUE.nom + ", je veux commander : " + o.nom + " (" + fmt(o.prix) + ")")}" target="_blank" rel="noopener">Commander directement sur WhatsApp</a></div></article>`; }).join("")}</section>
   <section class="infos"><div><b>Livraison</b>${esc(BOUTIQUE.delais)}</div><div><b>Paiement</b>Orange Money, MTN MoMo, espèces</div><div><b>Retour</b>${esc(BOUTIQUE.retour)}</div><div><b>Une question ?</b><a href="${wa("Bonjour, j'ai une question sur les ballons de " + s.nom)}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div></section>`;
 }
 
@@ -192,12 +196,12 @@ function pagePanier() {
   </form></div></section>`;
 }
 function commander(f) {
-  const d = Object.fromEntries(new FormData(f)), { sous, liv, total } = calcul();
+  const d = formulaire(f), { sous, liv, total } = calcul();
   const cmds = lire("mboa_commandes", []);
   const num = `MBOA-${new Date().getFullYear()}-${String(cmds.length + 101)}`;
   const date = new Date().toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const lignes = panier.map(l => ({ nom: PRODUITS[l.id].nom, gamme: PRODUITS[l.id].gamme.nom, qte: l.qte, st: PRODUITS[l.id].prix * l.qte }));
-  const cmd = { num, date, lignes, sous, liv, total, ...d };
+  const cmd = Object.assign({ num, date, lignes, sous, liv, total }, d);
   cmds.push(cmd); ecrire("mboa_commandes", cmds);
   panier = []; sauver();
   let msg = `Bonjour ${BOUTIQUE.nom}, voici ma commande ${num} :\n\n` + lignes.map(l => `- ${l.nom} (${l.gamme}) x${l.qte} = ${fmt(l.st)}`).join("\n");
@@ -249,7 +253,7 @@ function pageContact() {
   return `<section class="band"><h1>Contact et aide</h1><div class="contact">
     <div class="carte-form"><h2>Nos coordonnées</h2><p><b>Téléphone :</b> ${esc(BOUTIQUE.telephone)}</p><p><b>Email :</b> ${esc(BOUTIQUE.email)}</p><p><b>Adresse :</b> ${esc(BOUTIQUE.adresse)}</p><p><b>Horaires :</b> ${esc(BOUTIQUE.horaires)}</p>
       <a class="btn wa" href="${wa()}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div>
-    <form id="message" class="carte-form"><h2>Envoyer un message</h2><label>Votre nom<input name="nom" required></label><label>Votre message<textarea name="msg" rows="5" required></textarea></label><button class="btn vert" type="submit">Préparer le message WhatsApp</button><div id="envoi"></div></form>
+    <form id="message" class="carte-form avec-js"><h2>Envoyer un message</h2><label>Votre nom<input name="nom" required></label><label>Votre message<textarea name="msg" rows="5" required></textarea></label><button class="btn vert" type="submit">Préparer le message WhatsApp</button><div id="envoi"></div></form>
   </div><h2>Questions fréquentes</h2><div class="faq">${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${esc(r)}</p></details>`).join("")}</div></section>`;
 }
 
@@ -280,27 +284,17 @@ document.addEventListener("submit", e => {
   e.preventDefault(); const f = e.target;
   if (f.id === "commande") commander(f);
   if (f.id === "cherche") { const n = f.n.value.trim().toUpperCase(); if (n) location.hash = n; }
-  if (f.id === "message") { const d = Object.fromEntries(new FormData(f));
+  if (f.id === "message") { const d = formulaire(f);
     $("#envoi").innerHTML = `<a class="btn wa large" href="${wa("Bonjour, je suis " + d.nom + ". " + d.msg)}" target="_blank" rel="noopener">Ouvrir WhatsApp pour envoyer</a>`; }
 });
 addEventListener("hashchange", () => { if (document.body.dataset.page === "suivi") afficher(); });
 document.addEventListener("DOMContentLoaded", () => {
-  const page = document.body.dataset.page;
-  document.body.insertAdjacentHTML("afterbegin", entete(page));
-  document.body.insertAdjacentHTML("beforeend", pied());
-  afficher();
+  const page = document.body.dataset.page, pre = document.body.hasAttribute("data-pre");
+  // data-pre : la page est déjà écrite en HTML (generer.js), on ne refait que les parties dynamiques
+  if (!pre) { document.body.insertAdjacentHTML("afterbegin", entete(page)); document.body.insertAdjacentHTML("beforeend", pied()); }
+  if (!pre || page === "panier" || page === "suivi") afficher(); else compteur();
 });
 }
-
-/* Bouton WhatsApp flottant, présent sur toutes les pages */
-document.addEventListener("DOMContentLoaded", () => {
-  const a = document.createElement("a");
-  a.className = "wa-flottant"; a.target = "_blank"; a.rel = "noopener";
-  a.href = "https://wa.me/" + BOUTIQUE.whatsapp + "?text=" + encodeURIComponent("Bonjour " + BOUTIQUE.nom + ", j'ai une question.");
-  a.setAttribute("aria-label", "Nous écrire sur WhatsApp"); a.title = "Nous écrire sur WhatsApp";
-  a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.8 9.9 5 16 5s11 4.8 11 10.8-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.9 1.1 3.4.9 4 .9.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.6-.4z"/></svg>';
-  document.body.appendChild(a);
-});
 
 /* Cache hors-ligne (voir sw.js) */
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

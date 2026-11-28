@@ -1,7 +1,7 @@
 /* Cache hors-ligne : le site s'affiche même avec une connexion faible ou coupée.
    Changez VERSION à chaque mise à jour importante. */
-const VERSION = "mboa-balls-v4";
-const FICHIERS = ["./", "basket.html","contact.html","football.html","futsal.html","golf.html","handball.html","index.html","panier.html","rugby.html","suivi.html","tennis.html","volley.html", "style.css?v=3", "config.js?v=3", "app.js?v=3"];
+const VERSION = "mboa-balls-vmx0boddg";
+const FICHIERS = ["./", "basket.html","contact.html","football.html","futsal.html","golf.html","handball.html","index.html","panier.html","rugby.html","suivi.html","tennis.html","volley.html", "style.css?v=mx0boddg", "config.js?v=mx0boddg", "app.js?v=mx0boddg"];
 const DELAI = 4000; // au-delà de 4 s sans réponse du réseau, on affiche la copie en cache
 
 self.addEventListener("install", e => {
