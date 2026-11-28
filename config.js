@@ -9,8 +9,8 @@ const BOUTIQUE = {
   slogan: "Toutes les balles, un seul site",
   accroche: "Équipez-vous pour tous vos sports. Livraison rapide à Yaoundé, Douala et partout au Cameroun. Paiement par Orange Money, MTN MoMo ou espèces à la livraison.",
   // Numéro WhatsApp : indicatif pays + numéro, SANS +, SANS espaces
-  whatsapp: "237600000000",
-  telephone: "+237 6 00 00 00 00",
+  whatsapp: "237651308999",
+  telephone: "+237 6 51 30 89 99",
   email: "contact@mboaballs.cm",
   adresse: "Bonapriso, Douala, Cameroun",
   horaires: "Lundi - Samedi : 8h - 19h",
